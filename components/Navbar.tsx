@@ -1,10 +1,11 @@
+
 import Link from "next/link";
 import Image from "next/image";
 
 export default function Navbar() {
   return (
     <nav className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
 
         <Link
           href="/"
@@ -28,33 +29,25 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <div className="flex items-center gap-8 text-sm text-gray-600">
+        <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-3 text-sm text-gray-600 sm:w-auto sm:justify-end">
 
-          <Link
-            href="/"
-            className="transition hover:text-black"
-          >
+          <Link href="/" className="transition hover:text-black">
             首页
           </Link>
 
-          <Link
-            href="/literature"
-            className="transition hover:text-black"
-          >
+          <Link href="/guide" className="transition hover:text-black">
+            科研入门
+          </Link>
+
+          <Link href="/literature" className="transition hover:text-black">
             文献助手
           </Link>
 
-          <Link
-            href="/data"
-            className="transition hover:text-black"
-          >
+          <Link href="/data" className="transition hover:text-black">
             数据助手
           </Link>
 
-          <Link
-            href="/writing"
-            className="transition hover:text-black"
-          >
+          <Link href="/writing" className="transition hover:text-black">
             论文规范
           </Link>
 
