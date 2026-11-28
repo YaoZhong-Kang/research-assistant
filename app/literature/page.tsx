@@ -46,6 +46,19 @@ type Work = {
   };
 };
 
+type VerificationResult = {
+  status: "matched" | "different" | "needs_review" | "not_found";
+  message: string;
+  differences: string[];
+  sourceUrl?: string;
+  registered?: {
+    doi: string;
+    title: string;
+    firstAuthor: string;
+    years: number[];
+  };
+};
+
 export default function LiteraturePage() {
 
   const [query, setQuery] =
@@ -89,6 +102,15 @@ export default function LiteraturePage() {
     Record<string, string>
   >({});
 
+
+  const [verifyLoadingId, setVerifyLoadingId] =
+    useState<string | null>(null);
+
+  const [verificationResults, setVerificationResults] =
+    useState<Record<string, VerificationResult>>({});
+
+  const [verificationErrors, setVerificationErrors] =
+    useState<Record<string, string>>({});
 
   async function searchLiterature(
     searchQuery?: string
@@ -180,6 +202,55 @@ export default function LiteraturePage() {
     void searchLiterature(
       exampleDoi
     );
+  }
+
+  async function verifyWork(work: Work) {
+    if (!work.doi) {
+      return;
+    }
+
+    setVerifyLoadingId(work.id);
+    setVerificationErrors((previous) => ({
+      ...previous,
+      [work.id]: "",
+    }));
+    setVerificationResults((previous) => {
+      const next = { ...previous };
+      delete next[work.id];
+      return next;
+    });
+
+    try {
+      const parameters = new URLSearchParams({
+        doi: work.doi,
+        title: work.title,
+        author: work.authorships?.[0]?.author?.display_name ?? "",
+        year: String(work.publication_year ?? ""),
+      });
+
+      const response = await fetch(
+        `/api/literature/verify?${parameters.toString()}`
+      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "题录核验失败");
+      }
+
+      setVerificationResults((previous) => ({
+        ...previous,
+        [work.id]: data as VerificationResult,
+      }));
+    } catch (error) {
+      setVerificationErrors((previous) => ({
+        ...previous,
+        [work.id]: error instanceof Error
+          ? error.message
+          : "核验失败，请稍后重试。",
+      }));
+    } finally {
+      setVerifyLoadingId(null);
+    }
   }
 
   function generateBibTeX(
@@ -987,6 +1058,20 @@ export default function LiteraturePage() {
                   )}
 
 
+                  {work.doi && (
+                    <button
+                      type="button"
+                      onClick={() => verifyWork(work)}
+                      disabled={verifyLoadingId !== null}
+                      className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-800 transition hover:bg-blue-100 disabled:opacity-50"
+                    >
+                      {verifyLoadingId === work.id
+                        ? "核验中..."
+                        : "核验题录"}
+                    </button>
+                  )}
+
+
                   <button
                     onClick={() =>
                       copyText(
@@ -1060,6 +1145,77 @@ export default function LiteraturePage() {
                   )}
 
                 </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                  {work.id.startsWith("https://openalex.org/") && (
+                    <a
+                      href={work.id}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-700 hover:underline"
+                    >
+                      查看 OpenAlex 记录
+                    </a>
+                  )}
+                  {!work.doi && (
+                    <span>该条目没有 DOI，无法自动交叉核验，请人工检查来源。</span>
+                  )}
+                </div>
+
+                {verificationErrors[work.id] && (
+                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {verificationErrors[work.id]}
+                  </div>
+                )}
+
+                {verificationResults[work.id] && (
+                  <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
+                    <p className="font-semibold text-gray-900">
+                      {verificationResults[work.id].status === "matched"
+                        ? "题录匹配"
+                        : verificationResults[work.id].status === "different"
+                          ? "题录存在差异"
+                          : verificationResults[work.id].status === "not_found"
+                            ? "Crossref 未找到该记录"
+                            : "待人工核验"}
+                    </p>
+
+                    <p className="mt-2 text-sm leading-6 text-gray-600">
+                      {verificationResults[work.id].message}
+                    </p>
+
+                    {verificationResults[work.id].registered && (
+                      <div className="mt-3 space-y-1 text-xs leading-6 text-gray-600">
+                        <p>Crossref 题名：{verificationResults[work.id].registered?.title || "未提供"}</p>
+                        <p>第一作者：{verificationResults[work.id].registered?.firstAuthor || "未提供"}</p>
+                        <p>年份：{verificationResults[work.id].registered?.years.join("、") || "未提供"}</p>
+                      </div>
+                    )}
+
+                    {verificationResults[work.id].differences.length > 0 && (
+                      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-800">
+                        {verificationResults[work.id].differences.map((difference) => (
+                          <li key={difference}>{difference}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {verificationResults[work.id].sourceUrl && (
+                      <a
+                        href={verificationResults[work.id].sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-block text-sm text-blue-700 hover:underline"
+                      >
+                        查看 Crossref 原始登记信息 →
+                      </a>
+                    )}
+
+                    <p className="mt-3 text-xs text-gray-500">
+                      仅核对题录字段；无法据此确认论文结论、实验结果或 AI 解读的正确性。
+                    </p>
+                  </div>
+                )}
 
 
                 {isExpanded && (
