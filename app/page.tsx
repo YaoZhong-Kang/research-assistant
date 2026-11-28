@@ -30,7 +30,7 @@ export default function Home() {
           </Link>
 
         </div>
-
+        </div>
         <div className="mt-16 grid gap-6 md:grid-cols-3">
 
           <Link
