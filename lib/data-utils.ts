@@ -40,6 +40,25 @@ export type CleaningOptions = {
   removeOutlierRows: boolean;
 };
 
+// 清洗日志中的 sourceRowId 按导入后的数据顺序编号（从 1 开始）。
+// originalRowNumber 按首行表头、后续数据行计算，若原文件有空行则不一定是物理行号。
+export type CleaningChange = {
+  sourceRowId: number;
+  originalRowNumber: number;
+  operation: "modified" | "deleted";
+  rule: keyof CleaningOptions;
+  column: string | null;
+  before: string | Row | null;
+  after: string | null;
+  reason: string;
+};
+
+export type CleaningResult = {
+  rows: Row[];
+  changes: CleaningChange[];
+  ruleVersion: string;
+};
+
 export type DataOutlier = {
   rowNumber: number;
   column: string;
@@ -530,168 +549,135 @@ export function cleanRows(
   rows: Row[],
   headers: string[],
   options: CleaningOptions
-) {
-  const columnTypes =
-    Object.fromEntries(
-      headers.map(
-        (header) => [
-          header,
-          detectColumnType(
-            rows,
-            header
-          ),
-        ]
-      )
-    );
+): CleaningResult {
+  const columnTypes = Object.fromEntries(
+    headers.map((header) => [header, detectColumnType(rows, header)])
+  );
 
-  const outliers =
-    calculateOutliers(
-      rows,
-      headers
-    );
+  const outlierRows = new Set(
+    calculateOutliers(rows, headers).map((outlier) => outlier.rowNumber)
+  );
 
-  const outlierRows =
-    new Set(
-      outliers.map(
-        (outlier) =>
-          outlier.rowNumber
-      )
-    );
+  const cleanedRows: Row[] = [];
+  const changes: CleaningChange[] = [];
+  const seen = new Set<string>();
 
-  const cleanedRows: Row[] =
-    [];
-
-  const seen =
-    new Set<string>();
-
-  for (
-    let index = 0;
-    index < rows.length;
-    index++
-  ) {
-    const originalRow =
-      rows[index];
-
-    const csvRowNumber =
-      index + 2;
-
+  for (let index = 0; index < rows.length; index++) {
+    const original = rows[index];
+    const sourceRowId = index + 1;
+    const originalRowNumber = index + 2;
     const row: Row = {};
+    const pendingModifications: CleaningChange[] = [];
 
-    for (
-      const header
-      of headers
-    ) {
-      const originalValue =
-        originalRow[
-          header
-        ] ?? "";
+    for (const header of headers) {
+      const before = original[header] ?? "";
+      const after = options.trimWhitespace ? before.trim() : before;
+      row[header] = after;
 
-      row[header] =
-        options.trimWhitespace
-          ? originalValue.trim()
-          : originalValue;
+      if (before !== after) {
+        pendingModifications.push({
+          sourceRowId,
+          originalRowNumber,
+          operation: "modified",
+          rule: "trimWhitespace",
+          column: header,
+          before,
+          after,
+          reason: "去除字段首尾空格",
+        });
+      }
     }
 
-    // 删除缺失值行
-    if (
-      options.removeMissingRows
-    ) {
-      const hasMissing =
-        headers.some(
-          (header) =>
-            isMissing(
-              row[header]
-            )
+    let removal: {
+      rule: keyof CleaningOptions;
+      column: string | null;
+      reason: string;
+    } | null = null;
+
+    // 保持原有的清洗优先级：缺失 → 格式异常 → 离群 → 重复。
+    if (options.removeMissingRows) {
+      const missingColumn = headers.find((header) => isMissing(row[header]));
+
+      if (missingColumn !== undefined) {
+        removal = {
+          rule: "removeMissingRows",
+          column: missingColumn,
+          reason: `字段「${missingColumn}」包含缺失值`,
+        };
+      }
+    }
+
+    if (!removal && options.removeInvalidRows) {
+      const invalidColumn = headers.find((header) => {
+        const value = row[header];
+        if (isMissing(value)) return false;
+
+        const type = columnTypes[header];
+        return (
+          (type === "number" && !looksLikeNumber(value)) ||
+          (type === "date" && !looksLikeDate(value))
         );
+      });
 
-      if (hasMissing) {
-        continue;
+      if (invalidColumn !== undefined) {
+        removal = {
+          rule: "removeInvalidRows",
+          column: invalidColumn,
+          reason: `字段「${invalidColumn}」不符合推断的数据类型`,
+        };
       }
     }
 
-    // 删除格式异常行
     if (
-      options.removeInvalidRows
-    ) {
-      let hasInvalid = false;
-
-      for (
-        const header
-        of headers
-      ) {
-        const value =
-          row[header];
-
-        if (
-          isMissing(value)
-        ) {
-          continue;
-        }
-
-        const type =
-          columnTypes[
-            header
-          ];
-
-        if (
-          type === "number" &&
-          !looksLikeNumber(
-            value
-          )
-        ) {
-          hasInvalid = true;
-          break;
-        }
-
-        if (
-          type === "date" &&
-          !looksLikeDate(
-            value
-          )
-        ) {
-          hasInvalid = true;
-          break;
-        }
-      }
-
-      if (hasInvalid) {
-        continue;
-      }
-    }
-
-    // 用户主动选择后才删除离群值行
-    if (
+      !removal &&
       options.removeOutlierRows &&
-      outlierRows.has(
-        csvRowNumber
-      )
+      outlierRows.has(originalRowNumber)
     ) {
+      removal = {
+        rule: "removeOutlierRows",
+        column: null,
+        reason: "用户主动选择删除 IQR 方法检测到的潜在离群值所在行",
+      };
+    }
+
+    const duplicateKey = JSON.stringify(
+      headers.map((header) => row[header] ?? "")
+    );
+
+    if (!removal && options.removeDuplicates && seen.has(duplicateKey)) {
+      removal = {
+        rule: "removeDuplicates",
+        column: null,
+        reason: "与此前保留的数据行完全重复",
+      };
+    }
+
+    if (removal) {
+      changes.push({
+        sourceRowId,
+        originalRowNumber,
+        operation: "deleted",
+        rule: removal.rule,
+        column: removal.column,
+        before: { ...original },
+        after: null,
+        reason: removal.reason,
+      });
       continue;
     }
 
-    // 删除重复行
-    if (
-      options.removeDuplicates
-    ) {
-      const key =
-        JSON.stringify(
-          headers.map(
-            (header) =>
-              row[header] ?? ""
-          )
-        );
-
-      if (
-        seen.has(key)
-      ) {
-        continue;
-      }
-
-      seen.add(key);
+    if (options.removeDuplicates) {
+      seen.add(duplicateKey);
     }
 
+    // 被删除的记录只记一条删除日志；保留的记录才记录字段修改。
+    changes.push(...pendingModifications);
     cleanedRows.push(row);
   }
 
-  return cleanedRows;
+  return {
+    rows: cleanedRows,
+    changes,
+    ruleVersion: "cleaning-rules-v1",
+  };
 }
