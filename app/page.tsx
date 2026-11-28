@@ -20,6 +20,14 @@ export default function Home() {
             面向大学生科研场景的智能辅助平台，
             帮助你更高效地完成文献整理、科研数据处理与论文规范检查。
           </p>
+        <div className="mt-8 flex justify-center">
+
+          <Link
+            href="/guide"
+            className="inline-flex rounded-xl bg-blue-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
+          >
+            第一次做科研？查看入门指南 →
+          </Link>
 
         </div>
 
