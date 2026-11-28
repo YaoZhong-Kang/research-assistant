@@ -21,7 +21,8 @@ function normalizeDoi(value: string) {
   return value
     .trim()
     .replace(/^https?:\/\/(dx\.)?doi\.org\//i, "")
-    .replace(/^doi:\s*/i, "");
+    .replace(/^doi:\s*/i, "")
+    .toLowerCase();
 }
 
 function normalizeText(value: string) {
