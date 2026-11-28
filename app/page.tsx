@@ -28,7 +28,7 @@ export default function Home() {
           >
             第一次做科研？查看入门指南 →
           </Link>
-
+         </div>
         </div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-3">
