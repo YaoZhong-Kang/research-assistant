@@ -11,6 +11,7 @@ import * as XLSX from "xlsx";
 import {
   Row,
   CleaningOptions,
+  CleaningChange,
   calculateColumnIssues,
   calculateDataIssues,
   countDuplicates,
@@ -51,6 +52,15 @@ export default function DataPage() {
   ] = useState<
     Row[] | null
   >(null);
+
+  const [previewChanges, setPreviewChanges] =
+    useState<CleaningChange[]>([]);
+
+  const [previewRuleVersion, setPreviewRuleVersion] =
+    useState("cleaning-rules-v1");
+
+  const [cleaningConfirmed, setCleaningConfirmed] =
+    useState(false);
 
   const [
   workbook,
@@ -219,6 +229,8 @@ export default function DataPage() {
     setPreviewRows(
       null
     );
+    setPreviewChanges([]);
+    setCleaningConfirmed(false);
 
     setSelectedSheet(
       sheetName
@@ -231,6 +243,8 @@ export default function DataPage() {
     setError("");
 
     setPreviewRows(null);
+    setPreviewChanges([]);
+    setCleaningConfirmed(false);
 
     setWorkbook(null);
 
@@ -444,6 +458,8 @@ export default function DataPage() {
     setSelectedSheet("");
 
     setPreviewRows(null);
+    setPreviewChanges([]);
+    setCleaningConfirmed(false);
 
 
     setCleaningOptions({
@@ -679,27 +695,25 @@ export default function DataPage() {
     );
 
     setPreviewRows(null);
+    setPreviewChanges([]);
+    setCleaningConfirmed(false);
   }
 
 
   function previewCleaning() {
-
-    const cleaned =
-      cleanRows(
-        rows,
-        headers,
-        cleaningOptions
-      );
-
-    setPreviewRows(
-      cleaned
-    );
+    const cleaned = cleanRows(rows, headers, cleaningOptions);
+    setPreviewRows(cleaned.rows);
+    setPreviewChanges(cleaned.changes);
+    setPreviewRuleVersion(cleaned.ruleVersion);
+    setCleaningConfirmed(false);
   }
 
 
   function resetPreview() {
 
     setPreviewRows(null);
+    setPreviewChanges([]);
+    setCleaningConfirmed(false);
 
     setCleaningOptions({
       removeDuplicates: false,
@@ -713,7 +727,7 @@ export default function DataPage() {
 
   function downloadCSV() {
 
-    if (!previewRows) {
+    if (!previewRows || !cleaningConfirmed) {
       return;
     }
 
@@ -748,7 +762,7 @@ export default function DataPage() {
 
     const baseName =
       fileName.replace(
-        /\.csv$/i,
+        /\.(csv|xlsx)$/i,
         ""
       ) || "data";
 
@@ -768,6 +782,43 @@ export default function DataPage() {
     URL.revokeObjectURL(
       url
     );
+  }
+
+
+  function downloadCleaningLog() {
+    if (!previewRows || !cleaningConfirmed) return;
+
+    const report = {
+      sourceFile: fileName,
+      worksheet: selectedSheet || null,
+      generatedAt: new Date().toISOString(),
+      ruleVersion: previewRuleVersion,
+      cleaningOptions,
+      originalRowCount: rows.length,
+      cleanedRowCount: previewRows.length,
+      deletedRowCount: previewChanges.filter(
+        (item) => item.operation === "deleted"
+      ).length,
+      modifiedCellCount: previewChanges.filter(
+        (item) => item.operation === "modified"
+      ).length,
+      changes: previewChanges,
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(report, null, 2)],
+      { type: "application/json;charset=utf-8" }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const baseName = fileName.replace(/\.(csv|xlsx)$/i, "") || "data";
+
+    link.href = url;
+    link.download = `${baseName}-cleaning-log.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
 
@@ -1412,7 +1463,7 @@ export default function DataPage() {
                 }
 
                 disabled={
-                  !previewRows
+                  !previewRows || !cleaningConfirmed
                 }
 
                 className="rounded-xl border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -1420,10 +1471,102 @@ export default function DataPage() {
                 下载清理结果
               </button>
 
+              <button
+                type="button"
+                onClick={downloadCleaningLog}
+                disabled={!previewRows || !cleaningConfirmed}
+                className="rounded-xl border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                下载清洗记录（JSON）
+              </button>
+
             </div>
 
           </section>
 
+
+          {previewRows && (
+            <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+              <h2 className="text-xl font-semibold text-gray-900">
+                清洗变更记录（预览）
+              </h2>
+
+              <p className="mt-2 text-sm leading-7 text-gray-600">
+                预计删除 {previewChanges.filter((item) => item.operation === "deleted").length} 行，
+                修改 {previewChanges.filter((item) => item.operation === "modified").length} 个单元格。
+                当前仅预览，原始文件不会被修改。
+              </p>
+
+              {previewChanges.length === 0 ? (
+                <p className="mt-4 rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                  当前清洗方案没有产生实际变更。
+                </p>
+              ) : (
+                <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="whitespace-nowrap px-4 py-3">原行 ID</th>
+                        <th className="whitespace-nowrap px-4 py-3">操作</th>
+                        <th className="whitespace-nowrap px-4 py-3">字段</th>
+                        <th className="whitespace-nowrap px-4 py-3">修改前</th>
+                        <th className="whitespace-nowrap px-4 py-3">修改后</th>
+                        <th className="whitespace-nowrap px-4 py-3">原因</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewChanges.slice(0, 100).map((change, index) => (
+                        <tr key={index} className="border-t border-gray-100">
+                          <td className="px-4 py-3">{change.sourceRowId}</td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            {change.operation === "deleted" ? "删除行" : "修改值"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            {change.column ?? "整行"}
+                          </td>
+                          <td className="max-w-[260px] break-words px-4 py-3">
+                            {typeof change.before === "string"
+                              ? change.before || "（空字符串）"
+                              : JSON.stringify(change.before)}
+                          </td>
+                          <td className="max-w-[260px] break-words px-4 py-3">
+                            {change.after ?? "（已删除）"}
+                          </td>
+                          <td className="min-w-[180px] px-4 py-3">
+                            {change.reason}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {previewChanges.length > 100 && (
+                <p className="mt-2 text-xs text-gray-500">
+                  页面仅展示前 100 条，下载 JSON 可查看完整变更记录。
+                </p>
+              )}
+
+              <p className="mt-4 text-xs leading-6 text-gray-500">
+                “原行 ID”按导入后的数据顺序从 1 开始编号。
+                如果原始 CSV 存在空行，或 Excel 工作表存在跳行，
+                该编号可能不等于文件中的物理行号。
+              </p>
+
+              <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4"
+                  checked={cleaningConfirmed}
+                  onChange={(event) => setCleaningConfirmed(event.target.checked)}
+                />
+                <span>
+                  我已检查清洗预览和变更记录，确认可以下载清理结果及日志。
+                </span>
+              </label>
+            </section>
+          )}
 
           {previewRows && (
 
