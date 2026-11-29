@@ -278,7 +278,7 @@ export default function DataPage() {
       !isExcel
     ) {
       setError(
-        "目前支持 CSV 和 XLSX 文件。"
+        "目前支持CSV和XLSX文件。"
       );
 
       return;
@@ -328,7 +328,7 @@ export default function DataPage() {
 
           error: () => {
             setError(
-              "CSV 文件读取失败。"
+              "CSV文件读取失败。"
             );
           },
         }
@@ -356,7 +356,7 @@ export default function DataPage() {
           .length === 0
       ) {
         setError(
-          "Excel 文件中没有可读取的工作表。"
+          "Excel文件中没有可读取的工作表。"
         );
 
         return;
@@ -385,7 +385,7 @@ export default function DataPage() {
       );
 
       setError(
-        "XLSX 文件读取失败。"
+        "XLSX文件读取失败。"
       );
     }
   }
@@ -842,7 +842,7 @@ export default function DataPage() {
         </h1>
 
         <p className="mt-4 leading-7 text-gray-600">
-          上传 CSV 或 XLSX 科研数据，检查缺失值、
+          上传CSV或XLSX科研数据，检查缺失值、
           重复行、数据类型和常见格式问题。
           清理操作由用户自主选择，原始文件不会被修改。
         </p>
@@ -855,7 +855,7 @@ export default function DataPage() {
         <label className="block cursor-pointer">
 
           <span className="text-sm font-medium text-gray-900">
-            选择 CSV 或 XLSX 文件
+            选择CSV或XLSX文件
           </span>
 
           <input
@@ -911,7 +911,7 @@ export default function DataPage() {
               <div className="mt-5">
 
                 <label className="text-sm font-medium text-gray-700">
-                  Excel 工作表
+                  Excel工作表
                 </label>
 
                 <select
@@ -1151,7 +1151,7 @@ export default function DataPage() {
                     <tr>
 
                       <th className="px-4 py-3">
-                        CSV 行号
+                        CSV行号
                       </th>
 
                       <th className="px-4 py-3">
@@ -1421,7 +1421,7 @@ export default function DataPage() {
 
                 title="删除含格式异常值的行"
 
-                description="例如数值列中出现 abc 的记录。"
+                description="例如数值列中出现abc的记录。"
 
                 warning
               />
@@ -1506,7 +1506,7 @@ export default function DataPage() {
                   <table className="min-w-full text-left text-sm">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="whitespace-nowrap px-4 py-3">原行 ID</th>
+                        <th className="whitespace-nowrap px-4 py-3">原行ID</th>
                         <th className="whitespace-nowrap px-4 py-3">操作</th>
                         <th className="whitespace-nowrap px-4 py-3">字段</th>
                         <th className="whitespace-nowrap px-4 py-3">修改前</th>
@@ -1544,13 +1544,13 @@ export default function DataPage() {
 
               {previewChanges.length > 100 && (
                 <p className="mt-2 text-xs text-gray-500">
-                  页面仅展示前 100 条，下载 JSON 可查看完整变更记录。
+                  页面仅展示前 100 条，下载JSON可查看完整变更记录。
                 </p>
               )}
 
               <p className="mt-4 text-xs leading-6 text-gray-500">
-                “原行 ID”按导入后的数据顺序从 1 开始编号。
-                如果原始 CSV 存在空行，或 Excel 工作表存在跳行，
+                “原行ID”按导入后的数据顺序从 1 开始编号。
+                如果原始CSV存在空行，或Excel工作表存在跳行，
                 该编号可能不等于文件中的物理行号。
               </p>
 
