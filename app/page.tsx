@@ -46,7 +46,7 @@ export default function Home() {
             </h2>
 
             <p className="mt-3 leading-7 text-gray-600">
-              搜索科研文献、整理文献信息，并借助 AI 快速理解论文内容。
+              搜索科研文献、整理文献信息，并借助AI快速理解论文内容。
             </p>
 
             <p className="mt-6 text-sm font-medium text-gray-900">
