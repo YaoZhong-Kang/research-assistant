@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!process.env.DEEPSEEK_API_KEY) {
       return NextResponse.json(
-        { error: "服务器尚未配置 AI API Key" },
+        { error: "服务器尚未配置AI API Key" },
         { status: 500 }
       );
     }
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     if (!abstract) {
       return NextResponse.json(
-        { error: "该文献没有可用摘要，暂时无法进行 AI 解读" },
+        { error: "该文献没有可用摘要，暂时无法进行AI解读" },
         { status: 400 }
       );
     }
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
             NextResponse.json(
             {
                 error:
-                `AI 请求过于频繁，请约 ${rateLimit.retryAfterSeconds} 秒后再试。`,
+                `AI请求过于频繁，请约 ${rateLimit.retryAfterSeconds} 秒后再试。`,
             },
             {
                 status: 429,
@@ -136,7 +136,7 @@ ${abstract}
 
     return NextResponse.json(
       {
-        error: "AI 解读失败，请稍后重试。",
+        error: "AI解读失败，请稍后重试。",
       },
       {
         status: 500,
