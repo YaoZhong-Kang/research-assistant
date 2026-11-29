@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     if (!process.env.DEEPSEEK_API_KEY) {
       return NextResponse.json(
         {
-          error: "服务器尚未配置 AI API Key",
+          error: "服务器尚未配置AI API Key",
         },
         {
           status: 500,
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
             NextResponse.json(
             {
                 error:
-                `AI 请求过于频繁，请约 ${rateLimit.retryAfterSeconds} 秒后再试。`,
+                `AI请求过于频繁，请约 ${rateLimit.retryAfterSeconds} 秒后再试。`,
             },
             {
                 status: 429,
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
 - 结论范围超过当前表述能够支持的程度
 - 学术语气不够客观
 
-输出必须使用 Markdown，并严格按照下面结构：
+输出必须使用Markdown，并严格按照下面结构：
 
 ## 总体评价
 
@@ -176,7 +176,7 @@ ${text}
     if (!result) {
       return NextResponse.json(
         {
-          error: "AI 未返回有效分析结果",
+          error: "AI未返回有效分析结果",
         },
         {
           status: 500,
@@ -197,7 +197,7 @@ ${text}
       return NextResponse.json(
         {
           error:
-            "AI 服务余额不足，请联系管理员充值后重试。",
+            "AI服务余额不足，请联系管理员充值后重试。",
         },
         {
           status: 402,
@@ -209,7 +209,7 @@ ${text}
       return NextResponse.json(
         {
           error:
-            "AI 请求过于频繁，请稍后重试。",
+            "AI请求过于频繁，请稍后重试。",
         },
         {
           status: 429,
@@ -220,7 +220,7 @@ ${text}
     return NextResponse.json(
       {
         error:
-          "AI 学术表达分析失败，请稍后重试。",
+          "AI学术表达分析失败，请稍后重试。",
       },
       {
         status: 500,
