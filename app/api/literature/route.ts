@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
 
   if (!query?.trim()) {
     return NextResponse.json(
-      { error: "请输入论文标题、关键词或 DOI" },
+      { error: "请输入论文标题、关键词或DOI" },
       { status: 400 }
     );
   }
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
   try {
     const cleanQuery = query.trim();
 
-    // ① DOI 精确查询
+    // ① DOI精确查询
     if (looksLikeDoi(cleanQuery)) {
       const doi = normalizeDoi(cleanQuery);
 
@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
 
       if (!response.ok) {
         throw new Error(
-          `OpenAlex DOI 查询失败: ${response.status}`
+          `OpenAlex DOI查询失败: ${response.status}`
         );
       }
 
@@ -125,7 +125,7 @@ export async function GET(request: NextRequest) {
 
     if (!response.ok) {
       throw new Error(
-        `OpenAlex 搜索失败: ${response.status}`
+        `OpenAlex搜索失败: ${response.status}`
       );
     }
 
