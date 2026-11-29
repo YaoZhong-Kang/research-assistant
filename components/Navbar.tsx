@@ -13,7 +13,7 @@ export default function Navbar() {
         >
           <Image
             src="/shu-logo.png"
-            alt="上海大学 Logo"
+            alt="上海大学Logo"
             width={40}
             height={40}
           />

@@ -181,7 +181,7 @@ export function checkAbbreviations(
     if (!definitionPattern.test(text)) {
       issues.push({
         type: "缩写",
-        message: `未检测到 ${abbreviation} 的完整名称定义，请确认首次出现时是否已给出全称`,
+        message: `未检测到${abbreviation}的完整名称定义，请确认首次出现时是否已给出全称`,
         original: abbreviation,
       });
     }

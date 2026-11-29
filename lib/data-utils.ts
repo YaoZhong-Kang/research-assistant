@@ -40,8 +40,8 @@ export type CleaningOptions = {
   removeOutlierRows: boolean;
 };
 
-// 清洗日志中的 sourceRowId 按导入后的数据顺序编号（从 1 开始）。
-// originalRowNumber 按首行表头、后续数据行计算，若原文件有空行则不一定是物理行号。
+// 清洗日志中的sourceRowId按导入后的数据顺序编号（从 1 开始）。
+// originalRowNumber按首行表头、后续数据行计算，若原文件有空行则不一定是物理行号。
 export type CleaningChange = {
   sourceRowId: number;
   originalRowNumber: number;
@@ -636,7 +636,7 @@ export function cleanRows(
       removal = {
         rule: "removeOutlierRows",
         column: null,
-        reason: "用户主动选择删除 IQR 方法检测到的潜在离群值所在行",
+        reason: "用户主动选择删除IQR方法检测到的潜在离群值所在行",
       };
     }
 

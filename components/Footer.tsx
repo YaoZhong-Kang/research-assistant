@@ -26,7 +26,6 @@ export default function Footer() {
 
           <p className="mt-3 text-sm leading-6 text-gray-500">
             文献检索与元数据主要来源于开放学术数据库
-            {" "}
             <a
               href="https://openalex.org"
               target="_blank"

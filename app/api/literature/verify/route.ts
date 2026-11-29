@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
     !/^10\.\d{4,9}\/\S+$/i.test(doi)
   ) {
     return NextResponse.json(
-      { error: "请输入有效的 DOI 后再核对题录。" },
+      { error: "请输入有效的DOI后再核对题录。" },
       { status: 400 }
     );
   }
@@ -101,11 +101,11 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(8000),
     });
 
-    // 404 不代表虚假，也可能是 DataCite 等其他机构登记的 DOI。
+    // 404 不代表虚假，也可能是DataCite等其他机构登记的DOI。
     if (response.status === 404) {
       return NextResponse.json({
         status: "not_found",
-        message: "Crossref 暂无这条 DOI 的登记记录。请通过原始来源进一步核对。",
+        message: "Crossref暂无这条DOI的登记记录。请通过原始来源进一步核对。",
         differences: [],
       });
     }
@@ -114,8 +114,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         {
           error: response.status === 429
-            ? "Crossref 请求较频繁，请稍后再试。"
-            : `Crossref 暂不可用（HTTP ${response.status}），请稍后重试。`,
+            ? "Crossref请求较频繁，请稍后再试。"
+            : `Crossref暂不可用（HTTP ${response.status}），请稍后重试。`,
         },
         { status: 503 }
       );
@@ -126,7 +126,7 @@ export async function GET(request: NextRequest) {
 
     if (!work) {
       return NextResponse.json(
-        { error: "Crossref 没有返回有效的题录信息。" },
+        { error: "Crossref没有返回有效的题录信息。" },
         { status: 502 }
       );
     }
@@ -140,7 +140,7 @@ export async function GET(request: NextRequest) {
     const differences: string[] = [];
 
     if (normalizeDoi(work.DOI ?? "") !== doi) {
-      differences.push("DOI 与 OpenAlex 记录不一致");
+      differences.push("DOI与OpenAlex记录不一致");
     }
 
     if (
@@ -182,10 +182,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       status,
       message: status === "matched"
-        ? "已比对的题录信息与 Crossref 登记信息一致。"
+        ? "已比对的题录信息与Crossref登记信息一致。"
         : status === "different"
           ? "题录信息存在差异，请查看下方字段并核对原始来源。"
-          : "Crossref 记录缺少部分字段，请查看原始来源。",
+          : "Crossref记录缺少部分字段，请查看原始来源。",
       differences,
       sourceUrl: url,
       registered: {
@@ -205,8 +205,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: timedOut
-          ? "Crossref 核验超时，请稍后重试。"
-          : "Crossref 核验服务异常，请稍后重试。",
+          ? "Crossref核验超时，请稍后重试。"
+          : "Crossref核验服务异常，请稍后重试。",
       },
       { status: 503 }
     );
