@@ -1544,12 +1544,12 @@ export default function DataPage() {
 
               {previewChanges.length > 100 && (
                 <p className="mt-2 text-xs text-gray-500">
-                  页面仅展示前 100 条，下载JSON可查看完整变更记录。
+                  页面仅展示前100条，下载JSON可查看完整变更记录。
                 </p>
               )}
 
               <p className="mt-4 text-xs leading-6 text-gray-500">
-                “原行ID”按导入后的数据顺序从 1 开始编号。
+                “原行ID”按导入后的数据顺序从1开始编号。
                 如果原始CSV存在空行，或Excel工作表存在跳行，
                 该编号可能不等于文件中的物理行号。
               </p>
@@ -1684,7 +1684,7 @@ export default function DataPage() {
 
             <p className="mt-2 text-sm text-gray-500">
 
-              当前显示前 20 行。
+              当前显示前20行。
 
               {previewRows
                 ? " 当前为清理后的预览。"
