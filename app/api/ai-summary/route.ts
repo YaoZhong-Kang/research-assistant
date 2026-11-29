@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!process.env.DEEPSEEK_API_KEY) {
       return NextResponse.json(
-        { error: "服务器尚未配置AI API Key" },
+        { error: "服务器尚未配置AI服务密钥" },
         { status: 500 }
       );
     }
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     if (!abstract) {
       return NextResponse.json(
-        { error: "该文献没有可用摘要，暂时无法进行AI解读" },
+        { error: "该文献没有可用摘要，暂时无法生成AI摘要导读" },
         { status: 400 }
       );
     }
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
             NextResponse.json(
             {
                 error:
-                `AI请求过于频繁，请约 ${rateLimit.retryAfterSeconds} 秒后再试。`,
+                `AI请求过于频繁，请约${rateLimit.retryAfterSeconds}秒后再试。`,
             },
             {
                 status: 429,
@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
 3. 使用简洁、准确的中文。
 4. 不要夸大论文结论。
 5. 不要评价论文质量高低。
+6. 自行生成的中文说明与英文缩写、专有名词或数字相邻时，不额外插入空格，例如“AI辅助”“OpenAlex文献”“共3项”；保留英文词组、论文原题、原始引文内部的正常空格及科学单位所需的空格。
           `.trim(),
         },
 
@@ -136,7 +137,7 @@ ${abstract}
 
     return NextResponse.json(
       {
-        error: "AI解读失败，请稍后重试。",
+        error: "AI摘要导读失败，请稍后重试。",
       },
       {
         status: 500,
