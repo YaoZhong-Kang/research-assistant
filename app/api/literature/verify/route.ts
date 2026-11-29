@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
     !/^10\.\d{4,9}\/\S+$/i.test(doi)
   ) {
     return NextResponse.json(
-      { error: "缺少有效 DOI，暂时无法自动核验题录。" },
+      { error: "请输入有效的 DOI 后再核对题录。" },
       { status: 400 }
     );
   }
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
     if (response.status === 404) {
       return NextResponse.json({
         status: "not_found",
-        message: "Crossref 未找到该 DOI 的登记记录，不代表文献不存在，请人工核验。",
+        message: "Crossref 暂无这条 DOI 的登记记录。请通过原始来源进一步核对。",
         differences: [],
       });
     }
@@ -182,10 +182,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       status,
       message: status === "matched"
-        ? "Crossref 与 OpenAlex 的核心题录字段匹配；不代表研究结论已获验证。"
+        ? "已比对的题录信息与 Crossref 登记信息一致。"
         : status === "different"
-          ? "两处题录存在差异，请打开原始来源人工核对。"
-          : "已获取 Crossref 记录，但部分字段缺失，请人工核对。",
+          ? "题录信息存在差异，请查看下方字段并核对原始来源。"
+          : "Crossref 记录缺少部分字段，请查看原始来源。",
       differences,
       sourceUrl: url,
       registered: {

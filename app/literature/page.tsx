@@ -1107,7 +1107,7 @@ export default function LiteraturePage() {
                     {aiLoadingId ===
                     work.id
                       ? "AI 解读中..."
-                      : "✨ AI 解读"}
+                      : "AI 摘要导读"}
                   </button>
 
 
@@ -1154,11 +1154,11 @@ export default function LiteraturePage() {
                       rel="noopener noreferrer"
                       className="text-blue-700 hover:underline"
                     >
-                      查看 OpenAlex 记录
+                      查看 OpenAlex 来源
                     </a>
                   )}
                   {!work.doi && (
-                    <span>该条目没有 DOI，无法自动交叉核验，请人工检查来源。</span>
+                    <span>该文献暂无 DOI，可查看 OpenAlex 来源核对出版信息。</span>
                   )}
                 </div>
 
@@ -1172,12 +1172,12 @@ export default function LiteraturePage() {
                   <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
                     <p className="font-semibold text-gray-900">
                       {verificationResults[work.id].status === "matched"
-                        ? "题录匹配"
+                        ? "题录信息一致"
                         : verificationResults[work.id].status === "different"
-                          ? "题录存在差异"
+                          ? "题录信息有差异"
                           : verificationResults[work.id].status === "not_found"
-                            ? "Crossref 未找到该记录"
-                            : "待人工核验"}
+                            ? "Crossref 暂无记录"
+                            : "部分信息待核对"}
                     </p>
 
                     <p className="mt-2 text-sm leading-6 text-gray-600">
@@ -1212,7 +1212,7 @@ export default function LiteraturePage() {
                     )}
 
                     <p className="mt-3 text-xs text-gray-500">
-                      仅核对题录字段；无法据此确认论文结论、实验结果或 AI 解读的正确性。
+                      这里核对的是题名、作者、年份等基本信息；论文内容请以原文为准。
                     </p>
                   </div>
                 )}
@@ -1260,7 +1260,7 @@ export default function LiteraturePage() {
                     <div className="flex items-center justify-between">
 
                       <p className="font-semibold text-gray-900">
-                        ✨ AI 文献解读
+                        AI 摘要导读
                       </p>
 
 
@@ -1385,7 +1385,7 @@ export default function LiteraturePage() {
 
 
                     <p className="mt-5 border-t border-gray-100 pt-4 text-xs leading-5 text-gray-400">
-                      AI 解读仅基于当前文献标题和摘要生成，请结合论文原文核实关键信息。
+                      AI 导读依据论文标题和摘要生成，未读取论文全文。
                     </p>
 
                   </div>
