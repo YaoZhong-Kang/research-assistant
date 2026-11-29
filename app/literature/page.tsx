@@ -126,7 +126,7 @@ export default function LiteraturePage() {
     if (!targetQuery) {
 
       setError(
-        "请输入论文标题、关键词或 DOI"
+        "请输入论文标题、关键词或DOI"
       );
 
       return;
@@ -500,7 +500,7 @@ export default function LiteraturePage() {
     ).toLowerCase();
 
 
-    // 会议论文 —— 必须优先于 article 判断
+    // 会议论文 —— 必须优先于article判断
   if (
     type.includes("proceeding") ||
     type.includes("conference")
@@ -731,7 +731,7 @@ export default function LiteraturePage() {
           ...prev,
 
           [work.id]:
-            "该文献暂无摘要，无法进行 AI 解读。",
+            "该文献暂无摘要，无法进行AI解读。",
         })
       );
 
@@ -780,7 +780,7 @@ export default function LiteraturePage() {
 
         throw new Error(
           data.error ||
-            "AI 解读失败"
+            "AI解读失败"
         );
       }
 
@@ -805,7 +805,7 @@ export default function LiteraturePage() {
             error instanceof
             Error
               ? error.message
-              : "AI 解读失败，请稍后重试。",
+              : "AI解读失败，请稍后重试。",
         })
       );
 
@@ -830,7 +830,7 @@ export default function LiteraturePage() {
         </h1>
 
         <p className="mt-4 leading-7 text-gray-600">
-          输入论文标题、科研关键词或 DOI，搜索相关文献，并快速查看摘要、引用格式与 AI 解读。
+          输入论文标题、科研关键词或DOI，搜索相关文献，并快速查看摘要、引用格式与AI解读。
         </p>
 
       </div>
@@ -865,7 +865,7 @@ export default function LiteraturePage() {
             }
           }}
 
-          placeholder="输入论文标题、关键词或 DOI，例如：Attention Is All You Need，或者10.1109/CVPR.2016.90"
+          placeholder="输入论文标题、关键词或DOI，例如：Attention Is All You Need，或者10.1109/CVPR.2016.90"
 
           className="flex-1 rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-gray-500"
         />
@@ -1053,7 +1053,7 @@ export default function LiteraturePage() {
                       {copiedText ===
                       `${work.id}-doi`
                         ? "已复制"
-                        : "复制 DOI"}
+                        : "复制DOI"}
                     </button>
                   )}
 
@@ -1085,7 +1085,7 @@ export default function LiteraturePage() {
                     {copiedText ===
                     `${work.id}-bibtex`
                       ? "已复制"
-                      : "复制 BibTeX"}
+                      : "复制BibTeX"}
                   </button>
 
 
@@ -1106,8 +1106,8 @@ export default function LiteraturePage() {
                   >
                     {aiLoadingId ===
                     work.id
-                      ? "AI 解读中..."
-                      : "AI 摘要导读"}
+                      ? "AI解读中..."
+                      : "AI摘要导读"}
                   </button>
 
 
@@ -1124,7 +1124,7 @@ export default function LiteraturePage() {
                     {copiedText ===
                     `${work.id}-gbt`
                       ? "已复制"
-                      : "复制 GB/T 7714"}
+                      : "复制GB/T 7714"}
                   </button>
 
 
@@ -1140,7 +1140,7 @@ export default function LiteraturePage() {
 
                       className="rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
                     >
-                      打开 DOI →
+                      打开DOI →
                     </a>
                   )}
 
@@ -1154,11 +1154,11 @@ export default function LiteraturePage() {
                       rel="noopener noreferrer"
                       className="text-blue-700 hover:underline"
                     >
-                      查看 OpenAlex 来源
+                      查看OpenAlex来源
                     </a>
                   )}
                   {!work.doi && (
-                    <span>该文献暂无 DOI，可查看 OpenAlex 来源核对出版信息。</span>
+                    <span>该文献暂无DOI，可查看OpenAlex来源核对出版信息。</span>
                   )}
                 </div>
 
@@ -1176,7 +1176,7 @@ export default function LiteraturePage() {
                         : verificationResults[work.id].status === "different"
                           ? "题录信息有差异"
                           : verificationResults[work.id].status === "not_found"
-                            ? "Crossref 暂无记录"
+                            ? "Crossref暂无记录"
                             : "部分信息待核对"}
                     </p>
 
@@ -1186,7 +1186,7 @@ export default function LiteraturePage() {
 
                     {verificationResults[work.id].registered && (
                       <div className="mt-3 space-y-1 text-xs leading-6 text-gray-600">
-                        <p>Crossref 题名：{verificationResults[work.id].registered?.title || "未提供"}</p>
+                        <p>Crossref题名：{verificationResults[work.id].registered?.title || "未提供"}</p>
                         <p>第一作者：{verificationResults[work.id].registered?.firstAuthor || "未提供"}</p>
                         <p>年份：{verificationResults[work.id].registered?.years.join("、") || "未提供"}</p>
                       </div>
@@ -1207,7 +1207,7 @@ export default function LiteraturePage() {
                         rel="noopener noreferrer"
                         className="mt-3 inline-block text-sm text-blue-700 hover:underline"
                       >
-                        查看 Crossref 原始登记信息 →
+                        查看Crossref原始登记信息 →
                       </a>
                     )}
 
@@ -1260,7 +1260,7 @@ export default function LiteraturePage() {
                     <div className="flex items-center justify-between">
 
                       <p className="font-semibold text-gray-900">
-                        AI 摘要导读
+                        AI摘要导读
                       </p>
 
 
@@ -1385,7 +1385,7 @@ export default function LiteraturePage() {
 
 
                     <p className="mt-5 border-t border-gray-100 pt-4 text-xs leading-5 text-gray-400">
-                      AI 导读依据论文标题和摘要生成，未读取论文全文。
+                      AI导读依据论文标题和摘要生成，未读取论文全文。
                     </p>
 
                   </div>
