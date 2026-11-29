@@ -916,11 +916,7 @@ export default function LiteraturePage() {
       {results.length >
         0 && (
         <p className="mt-8 text-sm text-gray-500">
-          找到{" "}
-          {
-            results.length
-          }{" "}
-          条结果
+          找到{results.length}条结果
         </p>
       )}
 
