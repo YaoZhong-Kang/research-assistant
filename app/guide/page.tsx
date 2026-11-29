@@ -6,7 +6,7 @@ const steps = [
     description:
       "研究方向可以来自个人兴趣、课程学习、实验现象，也可以来自导师提供的课题。先明确自己准备探索的范围。",
     example:
-      "例如：关注大学生使用 AI 阅读学术论文时，如何判断信息是否可靠。",
+      "例如：关注大学生使用AI阅读学术论文时，如何判断信息是否可靠。",
     tasks: [
       "用一句话写下目前的研究方向",
       "列出 2—3 个用于检索的关键词",
@@ -17,7 +17,7 @@ const steps = [
     description:
       "把宽泛的方向缩小为能够查阅资料、收集证据或进行分析的问题。起初的问题不必完美，后续还可以修改。",
     example:
-      "例如：使用 AI 辅助阅读时，学生核对原始文献来源的情况如何？",
+      "例如：使用AI辅助阅读时，学生核对原始文献来源的情况如何？",
     tasks: [
       "明确研究对象和问题范围",
       "想一想哪些证据可以回答这个问题",
@@ -26,12 +26,12 @@ const steps = [
   {
     title: "检索并核对相关文献",
     description:
-      "了解已有研究解决了什么问题、用了什么方法。注意区分真实的文献记录和 AI 生成的解释。",
+      "了解已有研究解决了什么问题、用了什么方法。注意区分真实的文献记录和AI生成的解释。",
     example:
-      "例如：检索 academic reading、AI literacy、source verification 等关键词。",
+      "例如：检索academic reading、AI literacy、source verification等关键词。",
     tasks: [
       "找到几篇与问题直接相关的文献",
-      "核对标题、作者、年份和 DOI 等来源信息",
+      "核对标题、作者、年份和DOI等来源信息",
     ],
   },
   {
@@ -123,14 +123,15 @@ export default function GuidePage() {
 
                 <ul className="mt-3 space-y-2">
                   {step.tasks.map((task) => (
-                    <li key={task}>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 text-sm leading-6 text-gray-700 transition hover:bg-gray-50">
-                        <input
-                          type="checkbox"
-                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-blue-900"
-                        />
-                        <span>{task}</span>
-                      </label>
+                    <li
+                      key={task}
+                      className="flex items-start gap-3 px-1 py-1 text-sm leading-6 text-gray-700"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-700"
+                      />
+                      <span>{task}</span>
                     </li>
                   ))}
                 </ul>
@@ -155,7 +156,7 @@ export default function GuidePage() {
           <p className="mt-3 text-sm leading-7 text-gray-600">
             读完文献可能需要重新提出问题，试做后也可能需要修改方法。
             建议保存原始资料和过程记录，遇到不确定的地方及时与导师交流。
-            本页勾选仅帮助整理当前清单，刷新后会重置。
+            这些步骤可以根据具体学科和课题情况灵活调整。
           </p>
         </div>
 
