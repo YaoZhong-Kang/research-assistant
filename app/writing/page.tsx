@@ -85,7 +85,7 @@ export default function WritingPage() {
       if (!response.ok) {
         throw new Error(
           data.error ||
-            "AI 分析失败"
+            "AI分析失败"
         );
       }
 
@@ -98,7 +98,7 @@ export default function WritingPage() {
       setAiError(
         error instanceof Error
           ? error.message
-          : "AI 学术表达分析失败，请稍后重试。"
+          : "AI学术表达分析失败，请稍后重试。"
       );
     } finally {
       setAiLoading(false);
@@ -167,7 +167,7 @@ export default function WritingPage() {
 
         <div className="mt-2 flex items-center justify-between">
           <p className="text-xs text-gray-400">
-            建议分段分析论文内容，以提高 AI 分析准确性。
+            建议分段分析论文内容，以提高AI分析准确性。
           </p>
 
           <p
@@ -204,8 +204,8 @@ export default function WritingPage() {
             className="rounded-xl border border-gray-900 bg-white px-5 py-3 text-sm font-medium text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {aiLoading
-              ? "AI 分析中..."
-              : "✨ AI 学术表达分析"}
+              ? "AI分析中..."
+              : "✨ AI学术表达分析"}
           </button>
 
           <button
@@ -351,11 +351,11 @@ export default function WritingPage() {
 
             <div>
               <h2 className="text-xl font-semibold text-gray-900">
-                ✨ AI 学术表达分析
+                ✨ AI学术表达分析
               </h2>
 
               <p className="mt-2 text-sm text-gray-500">
-                AI 仅分析语言表达，不判断科研结论本身是否正确。
+                AI仅分析语言表达，不判断科研结论本身是否正确。
               </p>
             </div>
 
@@ -465,9 +465,9 @@ export default function WritingPage() {
             <div className="mt-6 border-t border-gray-100 pt-4">
 
               <p className="text-xs leading-5 text-gray-400">
-                AI 建议仅供科研写作辅助参考。
+                AI建议仅供科研写作辅助参考。
                 请以导师意见、学校规范和目标期刊要求为准；
-                请勿在未核对的情况下直接采用 AI 修改内容。
+                请勿在未核对的情况下直接采用AI修改内容。
               </p>
 
             </div>
