@@ -83,6 +83,11 @@ export default function LiteraturePage() {
     setCopiedText,
   ] = useState("");
 
+  const [manualCopy, setManualCopy] = useState<{
+    label: string;
+    text: string;
+  } | null>(null);
+
   const [
     aiLoadingId,
     setAiLoadingId,
@@ -138,6 +143,7 @@ export default function LiteraturePage() {
     setError("");
 
     setExpandedId(null);
+    setManualCopy(null);
 
 
     try {
@@ -688,34 +694,66 @@ export default function LiteraturePage() {
   }
 
 
-  async function copyText(
-    text: string,
-    label: string
-  ) {
+  // HTTP 或权限受限环境下的兼容方案；仍建议正式站点使用 HTTPS。
+  function copyUsingSelection(text: string): boolean {
+    const textarea = document.createElement("textarea");
+    const previousFocus = document.activeElement;
 
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "0";
+    textarea.style.left = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    let copied = false;
     try {
-
-      await navigator
-        .clipboard
-        .writeText(text);
-
-      setCopiedText(label);
-
-      setTimeout(
-        () => {
-          setCopiedText("");
-        },
-        1500
-      );
-
+      copied = document.execCommand("copy");
     } catch (error) {
-
-      console.error(error);
-
-      setError(
-        "复制失败，请手动复制。"
-      );
+      console.warn("备用复制方式不可用：", error);
+    } finally {
+      textarea.remove();
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus({ preventScroll: true });
+      }
     }
+
+    return copied;
+  }
+
+  async function copyText(text: string, label: string) {
+    let copied = false;
+
+    // writeText 仅在安全上下文中可靠可用。
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (error) {
+        console.warn("剪贴板权限限制，尝试备用复制方式：", error);
+      }
+    }
+
+    if (!copied) {
+      copied = copyUsingSelection(text);
+    }
+
+    if (copied) {
+      setCopiedText(label);
+      setManualCopy(null);
+      window.setTimeout(() => {
+        setCopiedText((current) => current === label ? "" : current);
+      }, 1500);
+      return;
+    }
+
+    // 极少数浏览器会同时阻止两种自动写入方式；提供可选中的原文。
+    setManualCopy({ label, text });
   }
 
 
@@ -1039,7 +1077,7 @@ export default function LiteraturePage() {
                     <button
                       onClick={() =>
                         copyText(
-                          work.doi!,
+                          work.doi!.replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""),
                           `${work.id}-doi`
                         )
                       }
@@ -1141,6 +1179,30 @@ export default function LiteraturePage() {
                   )}
 
                 </div>
+
+                {manualCopy?.label.startsWith(`${work.id}-`) && (
+                  <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm leading-6 text-amber-900">
+                      浏览器未允许自动复制。点击下方文本框全选后，按Ctrl+C复制；手机端可长按复制。
+                    </p>
+                    <textarea
+                      readOnly
+                      rows={5}
+                      value={manualCopy.text}
+                      onFocus={(event) => event.currentTarget.select()}
+                      onClick={(event) => event.currentTarget.select()}
+                      className="mt-3 w-full rounded-lg border border-amber-200 bg-white p-3 font-mono text-xs leading-6 text-gray-800"
+                      aria-label="可手动复制的文献内容"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setManualCopy(null)}
+                      className="mt-2 text-sm font-medium text-amber-900 hover:underline"
+                    >
+                      关闭
+                    </button>
+                  </div>
+                )}
 
                 <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
                   {work.id.startsWith("https://openalex.org/") && (
